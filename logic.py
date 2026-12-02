@@ -11,3 +11,8 @@ def classify(mark):
         return "pass"
     else:
         return "you fail"
+def clean_marks(df):
+    result_df = df.copy().dropna()
+    result_df["subject"] = df["subject"].str.strip()
+    return result_df
+    

@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from logic import classify
+from logic import classify, clean_marks
 
 
 
@@ -23,6 +23,7 @@ edited_df = st.data_editor(
 )
 
 if st.button("analyse"):
+    result_df = clean_marks(edited_df)
     result_df = edited_df.copy().dropna()
     result_df["subject"] = result_df["subject"].str.strip()
 
