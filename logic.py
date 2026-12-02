@@ -18,5 +18,13 @@ def clean_marks(df):
 def find_duplicates(df):
     dup_sub=df.loc[df["subject"].duplicated(), "subject"]
     return dup_sub
+def summarise(df):
+    avg =df["marks"].mean()
+    best_row =df["marks"].idxmax()
+    worst_row =df["marks"].idxmin()
+    best_subject =df.loc[best_row, "subject"]
+    best_marks =df.loc[best_row, "marks"]
+    worst_subject =df.loc[worst_row, "subject"]
+    worst_marks =df.loc[worst_row, "marks"]
 
-    
+    return avg,best_subject,best_marks,worst_subject,worst_marks

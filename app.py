@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from logic import classify, clean_marks,find_duplicates
+from logic import classify, clean_marks,find_duplicates,summarise
 
 
 
@@ -34,16 +34,7 @@ if st.button("analyse"):
         st.warning(f"These subjects were entered more than once: {', '.join(dup_sub)}")
     else:
         result_df["grade"] = result_df["marks"].apply(classify)
-
-        avg = result_df["marks"].mean()
-        best_row = result_df["marks"].idxmax()
-        worst_row = result_df["marks"].idxmin()
-
-        best_subject = result_df.loc[best_row, "subject"]
-        best_marks = result_df.loc[best_row, "marks"]
-        worst_subject = result_df.loc[worst_row, "subject"]
-        worst_marks = result_df.loc[worst_row, "marks"]
-
+        avg, best_subject, best_marks, worst_subject, worst_marks = summarise(result_df)
         st.write(result_df)
         st.write(f"Average: {avg:.2f} (grade {classify(avg)})")
         st.write(f"Best subject: {best_subject} with {best_marks:.1f} marks")
