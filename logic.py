@@ -15,4 +15,8 @@ def clean_marks(df):
     result_df = df.copy().dropna()
     result_df["subject"] = df["subject"].str.strip()
     return result_df
+def find_duplicates(df):
+    dup_sub=df.loc[df["subject"].duplicated(), "subject"]
+    return dup_sub
+
     

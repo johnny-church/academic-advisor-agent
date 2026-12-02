@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from logic import classify, clean_marks
+from logic import classify, clean_marks,find_duplicates
 
 
 
@@ -27,8 +27,7 @@ if st.button("analyse"):
     result_df = edited_df.copy().dropna()
     result_df["subject"] = result_df["subject"].str.strip()
 
-    dup_sub = result_df.loc[result_df["subject"].duplicated(), "subject"]
-
+    dup_sub = find_duplicates(result_df)
     if result_df.empty:
         st.warning("Enter at least one subject with a mark.")
     elif not dup_sub.empty:
