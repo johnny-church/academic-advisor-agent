@@ -27,4 +27,21 @@ if st.button("analyse"):
     result_df= edited_df.copy()
     result_df=result_df.dropna()
     result_df["grade"]=result_df["marks"].apply(classify)
-    st.write(result_df)
+    
+    avg=result_df["marks"].mean()
+    great=result_df["marks"].idxmax()
+    least=result_df["marks"].idxmin()
+    best_subject=result_df.loc[great, "subject"]
+    best_marks=result_df.loc[great, "marks"]
+
+    worst_subject=result_df.loc[least,"subject"]
+    worst_marks=result_df.loc[least,"marks"]
+    if result_df.empty:
+        st.write("enter valid data")
+    else:
+        st.write(result_df)
+        st.write(f"average is : {avg:.2f}")
+        
+        
+        st.write(f"your best performed subject is : {best_subject} with {best_marks} marks")
+        st.write(f"your least performed subject is : {worst_subject} with {worst_marks} marks")
