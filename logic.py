@@ -28,3 +28,14 @@ def summarise(df):
     worst_marks =df.loc[worst_row, "marks"]
 
     return avg,best_subject,best_marks,worst_subject,worst_marks
+def severity(mark):
+    if mark < 40:
+        return "critical"
+    else :
+        return"weak"
+    
+
+def find_weak_subjects(df):
+    weak_df=df[df["marks"]<50].copy()
+    weak_df["severity"] = weak_df["marks"].apply(severity)
+    return weak_df
