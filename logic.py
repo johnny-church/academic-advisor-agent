@@ -12,8 +12,8 @@ def classify(mark):
     else:
         return "you fail"
 def clean_marks(df):
-    result_df = df.copy().dropna()
-    result_df["subject"] = df["subject"].str.strip()
+    result_df = df.copy().dropna(subset=["subject","marks"])
+    result_df["subject"] = df["subject"].str.strip().str.upper()
     return result_df
 def find_duplicates(df):
     dup_sub=df.loc[df["subject"].duplicated(), "subject"]

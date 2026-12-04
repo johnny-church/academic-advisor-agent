@@ -10,40 +10,71 @@ st.title("grade advisory agent")
 starter_df = pd.DataFrame({
     "subject": ["BIT 316", "REL 215", "UCC 100"],
     "marks": [70.0, 91.0, 80.0],
+    "cat1":[15.00,13.00,12.00],
+    "cat2":[10.00,9.00,11.00]
 })
 
-edited_df = st.data_editor(
-    starter_df,
-    num_rows="dynamic",
-    column_config={
-        "marks": st.column_config.NumberColumn(
-            "Mark (0-100)", min_value=0, max_value=100
+
+if "analysed" not in st.session_state:
+    st.session_state["analysed"]=False
+
+if not st.session_state["analysed"]:
+    edited_df = st.data_editor(
+            starter_df,
+            num_rows="dynamic",
+            column_config={
+                "marks": st.column_config.NumberColumn(
+                    "Mark (0-100)", min_value=0, max_value=100
+                ),
+                "cat1": st.column_config.NumberColumn(
+                    "cat1(0-15)",min_value=0,max_value=15
+                ),
+                "cat2": st.column_config.NumberColumn(
+                    "cat2(0-15)",min_value=0,max_value=15
+                )
+                
+            }
+            
         )
-    },
-)
+    if st.button("analyse"):
+        result_df = clean_marks(edited_df)
+        dup_sub = find_duplicates(result_df)
 
-if st.button("analyse"):
-    result_df = clean_marks(edited_df)
-    result_df = edited_df.copy().dropna()
-    result_df["subject"] = result_df["subject"].str.strip()
-    weak_df=find_weak_subjects(result_df)
+        if result_df.empty:
+            st.warning("Enter at least one subject with a mark.")
+        elif not dup_sub.empty:
+            st.warning(f"These subjects were entered more than once: {', '.join(dup_sub)}")
+        else:
+            st.session_state["results"] = result_df
+            st.session_state["analysed"] = True
+            st.rerun()
     
-    dup_sub = find_duplicates(result_df)
-    if result_df.empty:
-        st.warning("Enter at least one subject with a mark.")
-    elif not dup_sub.empty:
-        st.warning(f"These subjects were entered more than once: {', '.join(dup_sub)}")
-    else:
-        result_df["grade"] = result_df["marks"].apply(classify)
-        avg, best_subject, best_marks, worst_subject, worst_marks = summarise(result_df)
 
-        st.write(result_df)
-        st.write(f"Average: {avg:.2f} (grade {classify(avg)})")
-        st.write(f"Best subject: {best_subject} with {best_marks:.1f} marks")
-        st.write(f"Weakest subject: {worst_subject} with {worst_marks:.1f} marks")
 
+else:
+    result_df = st.session_state["results"].copy()
+    result_df["grade"] = result_df["marks"].apply(classify)
+    avg, best_subject, best_marks, worst_subject, worst_marks = summarise(result_df)
+    weak_df = find_weak_subjects(result_df)
+
+    
+    st.write(result_df)
+    
+    with st.container():
+        col1,col2,col3=st.columns(3)
+        with col1:
+            st.metric(label="Average",value= f"{avg:.2f} ",delta= f"({classify(avg)})",delta_color="orange",delta_arrow="off",border=True)      
+        with col2:
+            st.metric(label="Best subject" , value= f"{best_subject}" ,delta= f"{best_marks:.1f} marks",delta_color="green",delta_arrow="off",border=True)
+        with col3:
+            st.metric(label="Weakest subject",value= f"{worst_subject}",delta= f"{worst_marks:.1f} marks",delta_color="red",delta_arrow="off",border=True)
+
+    st.subheader("Subjects needing immediate attention")
     if weak_df.empty:
-                    st.success("no weak subject , well done")
+        st.success("No weak subjects, well done.")
     else:
-                    st.subheader("subject rating")
-                    st.dataframe(weak_df)
+        st.dataframe(weak_df)
+
+    if st.button("start over"):
+        st.session_state["analysed"] = False
+        st.rerun()
