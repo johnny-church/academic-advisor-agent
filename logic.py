@@ -1,7 +1,10 @@
+import pandas as pd
 PASS_MARK=40
 WARN_MARK=50
 
 def classify(mark):
+    if pd.isna(mark):
+        return "pending"
     if mark < 0 or mark > 100:
         return "invalid marks"
     elif mark >= 70:
@@ -75,7 +78,22 @@ def risk_level(df):
         return level , f"no subjects are below {PASS_MARK}"
     reason=f"{failed} of {total} subjects below {PASS_MARK}"
     return level, reason
+def get_mode(row):
+    has_exam = not pd.isna(row["marks"])
+    cats = row[["cat1", "cat2"]].notna().sum()
 
+    if has_exam and cats == 2:
+        return "Final (full)"
+    elif has_exam and cats==1:
+        return "final (1 CAT)"
+    elif cats==2 and not has_exam:
+        return "Estimate"
+    elif cats == 1 and not has_exam:
+         return "Estimate (1 CAT)"
+    elif cats ==0 and has_exam:
+        return "exam review"
+    else:
+        return "partial review"
     
-
+   
 

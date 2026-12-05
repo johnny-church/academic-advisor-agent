@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level
+from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level,get_mode
 
 
 
@@ -82,9 +82,13 @@ if not st.session_state["analysed"]:
 else:
     result_df = st.session_state["results"].copy()
     result_df["grade"] = result_df["marks"].apply(classify)
+    result_df["analysis type"]=result_df.apply(get_mode, axis=1)
     avg, best_subject, best_marks, worst_subject, worst_marks = summarise(result_df)
     weak_df = find_weak_subjects(result_df)
     level, reason = risk_level(result_df)
+    mode_df=result_df.copy()
+    
+    
     st.write(st.session_state["details"])
     
 
