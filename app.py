@@ -1,12 +1,16 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects
+from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score
 
 
 
 st.title("grade advisory agent")
-
+details_df=pd.DataFrame({
+    "name":pd.Series(dtype="str"),
+    "reg_no":pd.Series(dtype="str"),
+    "course":pd.Series(dtype="str"),
+})
 starter_df = pd.DataFrame({
     "subject": ["BIT 316", "REL 215", "UCC 100"],
     "marks": [70.0, 91.0, 80.0],
@@ -19,6 +23,29 @@ if "analysed" not in st.session_state:
     st.session_state["analysed"]=False
 
 if not st.session_state["analysed"]:
+    student_df=st.data_editor(
+        details_df,
+        num_rows="dynamic", 
+        column_config={
+            "name":st.column_config.TextColumn(
+                "student name",
+                required=True,
+                help="enter student's name"
+            ),
+            "reg_no":st.column_config.TextColumn(
+                "registratiion number",
+                required=True,
+                help="enter student's registration number"
+            ),
+            "course":st.column_config.TextColumn(
+                "course name",
+                required=True,
+                help="enter student's course name"
+            )
+
+        }
+
+    )
     edited_df = st.data_editor(
             starter_df,
             num_rows="dynamic",
@@ -32,7 +59,7 @@ if not st.session_state["analysed"]:
                 "cat2": st.column_config.NumberColumn(
                     "cat2(0-15)",min_value=0,max_value=15
                 )
-                
+
             }
             
         )
@@ -45,6 +72,7 @@ if not st.session_state["analysed"]:
         elif not dup_sub.empty:
             st.warning(f"These subjects were entered more than once: {', '.join(dup_sub)}")
         else:
+            st.session_state["details"] = student_df
             st.session_state["results"] = result_df
             st.session_state["analysed"] = True
             st.rerun()
@@ -56,8 +84,10 @@ else:
     result_df["grade"] = result_df["marks"].apply(classify)
     avg, best_subject, best_marks, worst_subject, worst_marks = summarise(result_df)
     weak_df = find_weak_subjects(result_df)
+    score = risk_score(result_df) 
+    label = rating(score)  
 
-    
+    st.write(st.session_state["details"])
     st.write(result_df)
     
     with st.container():
@@ -74,6 +104,14 @@ else:
         st.success("No weak subjects, well done.")
     else:
         st.dataframe(weak_df)
+    if label=="low":
+        st.success("low")
+    elif label=="medium":
+        st.warning("medium")
+    else:
+        st.error("error")
+
+    st.caption(f"risk score: {score:2f}")
 
     if st.button("start over"):
         st.session_state["analysed"] = False
