@@ -15,7 +15,8 @@ def classify(mark):
     else:
         return "you fail"
 def clean_marks(df):
-    result_df = df.copy().dropna(subset=["subject","marks"])
+    result_df = df.copy().dropna(subset=["subject"])
+    result_df = result_df.dropna(subset=["marks", "cat1", "cat2"], how="all")
     result_df["subject"] = result_df["subject"].str.strip().str.upper()
     return result_df
 def find_duplicates(df):
@@ -61,5 +62,20 @@ def rating(risk):
     else:
         return"high"
 
+def risk_level(df):
+    total=len(df["marks"])
+    average= df["marks"].mean()
+    failed=len(df[df["marks"]<PASS_MARK])
+    if failed >= total/2 or average< PASS_MARK:
+        return "high", f"{failed} of {total} subjects below {PASS_MARK}"
+    level=rating(risk_score(df))
+    if failed >= 1 and level=="low":
+        level="medium"
+    if failed == 0:
+        return level , f"no subjects are below {PASS_MARK}"
+    reason=f"{failed} of {total} subjects below {PASS_MARK}"
+    return level, reason
+
+    
 
 

@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score
+from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level
 
 
 
@@ -84,12 +84,20 @@ else:
     result_df["grade"] = result_df["marks"].apply(classify)
     avg, best_subject, best_marks, worst_subject, worst_marks = summarise(result_df)
     weak_df = find_weak_subjects(result_df)
-    score = risk_score(result_df) 
-    label = rating(score)  
-
+    level, reason = risk_level(result_df)
     st.write(st.session_state["details"])
-    st.write(result_df)
     
+
+
+    st.write(result_df)
+
+    st.subheader("Risk level")
+    if level=="low":
+        st.success(f"{level.upper()}: {reason}")
+    elif level=="medium":
+        st.warning(f"{level.upper()}: {reason}")
+    else:
+        st.error(f"{level.upper()}: {reason}")
     with st.container():
         col1,col2,col3=st.columns(3)
         with col1:
@@ -99,20 +107,14 @@ else:
         with col3:
             st.metric(label="Weakest subject",value= f"{worst_subject}",delta= f"{worst_marks:.1f} marks",delta_color="red",delta_arrow="off",border=True)
 
+    
+    
     st.subheader("Subjects needing immediate attention")
     if weak_df.empty:
         st.success("No weak subjects, well done.")
     else:
         st.dataframe(weak_df)
-    if label=="low":
-        st.success("low")
-    elif label=="medium":
-        st.warning("medium")
-    else:
-        st.error("error")
-
-    st.caption(f"risk score: {score:2f}")
-
+    
     if st.button("start over"):
         st.session_state["analysed"] = False
         st.rerun()
