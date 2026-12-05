@@ -224,3 +224,4 @@ __marimo__/
 offline_docs/
 *_help.txt
 make_docs.py
+test.py
