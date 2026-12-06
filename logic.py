@@ -1,6 +1,18 @@
 import pandas as pd
 PASS_MARK=40
 WARN_MARK=50
+tips_by_severity = {
+    "critical": [
+        "talk to your lecturer for guidance",
+        "spend more time re-reading your course work to understand the basics",
+        "visit the library for past papers and reading materials",
+    ],
+    "weak": [
+        "do more revision questions",
+        "try group discussions",
+        "visit the library for past papers and reading materials",
+    ],
+}
 
 def classify(total):
     if pd.isna(total):
@@ -109,5 +121,26 @@ def final_mark(row):
         return cat_sum/(15*n)*100
     else:
         return None
-    
+def needed_to_pass(row):
+    present = row[["cat1", "cat2"]].dropna()
+    n = len(present)          
+    cat_sum = present.sum()   
+    cat_part= cat_sum/(15*n)*30
+    needed=max(0,PASS_MARK-cat_part)
+    verdict = needed/70
+    if verdict <= 0.4:
+        return f"{needed:.1f}/70", "safe"
+    elif verdict <= 0.5:
+        return f"{needed:.1f}/70", "tight"
+    else:
+        return f"{needed:.1f}/70", "at risk"
 
+def get_tips(row):
+    tips = list(tips_by_severity[row["severity"]])
+    present = row[["cat1", "cat2"]].dropna()
+    if len(present) > 0 and not pd.isna(row["marks"]):
+        cat_pct = present.sum() / (15 * len(present)) * 100
+        exam_pct = row["marks"] / 70 * 100
+        if cat_pct - exam_pct >= 15:
+            tips.append("your CATs were stronger than your exam, so practise timed past papers")
+    return tips
