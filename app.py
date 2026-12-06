@@ -1,7 +1,8 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level,get_mode,final_mark,needed_to_pass,get_tips
+from fpdf import FPDF  
+from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level,get_mode,final_mark,needed_to_pass,get_tips,build_report,build_pdf
 
 
 
@@ -109,9 +110,18 @@ else:
         st.dataframe(weak_df)
         st.subheader("study tips")
         for _, row in weak_df.iterrows():
-                with st.expander(f"{row['subject']}: {row['total']:.1f}"):
-                    for tip in get_tips(row):
-                        st.write("- " + tip)
+            with st.expander(f"{row['subject']}: {row['total']:.1f}"):
+                for tip in get_tips(row):
+                    st.write("- " + tip)
+    report_text = build_report(d, result_df, avg, level, reason, weak_df, rows)
+    st.download_button(
+    "Download report (PDF)",
+    data=build_pdf(report_text),
+    file_name="performance_report.pdf",
+    mime="application/pdf",
+)
+        
     if st.button("start over"):
         st.session_state["analysed"] = False
         st.rerun()
+    

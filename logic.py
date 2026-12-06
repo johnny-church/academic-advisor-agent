@@ -1,4 +1,5 @@
 import pandas as pd
+from fpdf import FPDF  
 PASS_MARK=40
 WARN_MARK=50
 tips_by_severity = {
@@ -144,3 +145,39 @@ def get_tips(row):
         if cat_pct - exam_pct >= 15:
             tips.append("your CATs were stronger than your exam, so practise timed past papers")
     return tips
+def build_report(details, result_df, avg, level, reason, weak_df, rows):
+    lines=[]
+    lines.append("ACADEMIC PERFORMANCE REPORT")
+    lines.append("")
+    lines.append(f"Name: {details['name']}")
+    lines.append(f"Registration number: {details['reg_no']}")
+    lines.append(f"Course: {details['course']}")
+    lines.append("")
+    lines.append("RESULTS")
+    for _, row in result_df.iterrows():
+        lines.append(f"{row['subject']}: {row['total']:.1f} ({row['grade']}) - {row['analysis type']}")
+    lines.append("")
+    lines.append(f"Average: {avg:.1f}")
+    lines.append(f"Risk level: {level.upper()} - {reason}")
+    lines.append("")
+    lines.append("SUBJECTS NEEDING ATTENTION")
+    if weak_df.empty:
+        lines.append("None, well done.")
+    else:
+        for _, row in weak_df.iterrows():
+            lines.append(f"{row['subject']} ({row['severity']})")
+            for tip in get_tips(row):
+                lines.append("  - " + tip)
+    lines.append("")
+    if rows:
+        lines.append("WHAT YOU NEED IN THE EXAM")
+        for r in rows:
+            lines.append(f"{r['subject']}: {r['needed in exam (/70)']} ({r['verdict']})")
+    return "\n".join(lines)
+def build_pdf(report_text):
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=11)
+    for line in report_text.split("\n"):
+        pdf.multi_cell(0, 6, line if line else " ", new_x="LMARGIN", new_y="NEXT")
+    return bytes(pdf.output())
