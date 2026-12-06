@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level,get_mode
+from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level,get_mode,final_mark
 
 
 
@@ -13,9 +13,9 @@ details_df=pd.DataFrame({
 })
 starter_df = pd.DataFrame({
     "subject": ["BIT 316", "REL 215", "UCC 100"],
-    "marks": [70.0, 91.0, 80.0],
-    "cat1":[15.00,13.00,12.00],
-    "cat2":[10.00,9.00,11.00]
+    "marks": [60.0, None, None],
+    "cat1":[None,13.00,None],
+    "cat2":[None,None,11.00]
 })
 
 
@@ -51,7 +51,7 @@ if not st.session_state["analysed"]:
             num_rows="dynamic",
             column_config={
                 "marks": st.column_config.NumberColumn(
-                    "Mark (0-100)", min_value=0, max_value=100
+                    "Mark (0-70)", min_value=0, max_value=70
                 ),
                 "cat1": st.column_config.NumberColumn(
                     "cat1(0-15)",min_value=0,max_value=15
@@ -81,7 +81,9 @@ if not st.session_state["analysed"]:
 
 else:
     result_df = st.session_state["results"].copy()
-    result_df["grade"] = result_df["marks"].apply(classify)
+    
+    result_df["total"] = result_df.apply(final_mark, axis=1)
+    result_df["grade"] = result_df["total"].apply(classify)
     result_df["analysis type"]=result_df.apply(get_mode, axis=1)
     avg, best_subject, best_marks, worst_subject, worst_marks = summarise(result_df)
     weak_df = find_weak_subjects(result_df)
@@ -93,7 +95,12 @@ else:
     
 
 
-    st.write(result_df)
+    st.dataframe(
+    result_df,
+    column_config={
+        "total": st.column_config.NumberColumn("total", format="%.1f"),
+    },
+)
 
     st.subheader("Risk level")
     if level=="low":
@@ -107,9 +114,9 @@ else:
         with col1:
             st.metric(label="Average",value= f"{avg:.2f} ",delta= f"({classify(avg)})",delta_color="orange",delta_arrow="off",border=True)      
         with col2:
-            st.metric(label="Best subject" , value= f"{best_subject}" ,delta= f"{best_marks:.1f} marks",delta_color="green",delta_arrow="off",border=True)
+            st.metric(label="Best subject" , value= f"{best_subject}" ,delta= f"{best_marks:.1f} total",delta_color="green",delta_arrow="off",border=True)
         with col3:
-            st.metric(label="Weakest subject",value= f"{worst_subject}",delta= f"{worst_marks:.1f} marks",delta_color="red",delta_arrow="off",border=True)
+            st.metric(label="Weakest subject",value= f"{worst_subject}",delta= f"{worst_marks:.1f} total",delta_color="red",delta_arrow="off",border=True)
 
     
     
