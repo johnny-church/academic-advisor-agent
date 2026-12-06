@@ -6,11 +6,7 @@ from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subj
 
 
 st.title("grade advisory agent")
-details_df=pd.DataFrame({
-    "name":pd.Series(dtype="str"),
-    "reg_no":pd.Series(dtype="str"),
-    "course":pd.Series(dtype="str"),
-})
+
 starter_df = pd.DataFrame({
     "subject": ["BIT 316", "REL 215", "UCC 100"],
     "marks": [60.0, None, None],
@@ -23,29 +19,10 @@ if "analysed" not in st.session_state:
     st.session_state["analysed"]=False
 
 if not st.session_state["analysed"]:
-    student_df=st.data_editor(
-        details_df,
-        num_rows="dynamic", 
-        column_config={
-            "name":st.column_config.TextColumn(
-                "student name",
-                required=True,
-                help="enter student's name"
-            ),
-            "reg_no":st.column_config.TextColumn(
-                "registratiion number",
-                required=True,
-                help="enter student's registration number"
-            ),
-            "course":st.column_config.TextColumn(
-                "course name",
-                required=True,
-                help="enter student's course name"
-            )
-
-        }
-
-    )
+    name = st.text_input("Student name")
+    reg_no = st.text_input("Registration number")
+    course = st.text_input("Course")    
+    
     edited_df = st.data_editor(
             starter_df,
             num_rows="dynamic",
@@ -66,13 +43,14 @@ if not st.session_state["analysed"]:
     if st.button("analyse"):
         result_df = clean_marks(edited_df)
         dup_sub = find_duplicates(result_df)
-
-        if result_df.empty:
+        if not name.strip() or not reg_no.strip() or not course.strip():
+            st.warning("Fill in your name, registration number and course.")
+        elif result_df.empty:
             st.warning("Enter at least one subject with a mark.")
         elif not dup_sub.empty:
             st.warning(f"These subjects were entered more than once: {', '.join(dup_sub)}")
         else:
-            st.session_state["details"] = student_df
+            st.session_state["details"] = {"name": name, "reg_no": reg_no, "course": course}
             st.session_state["results"] = result_df
             st.session_state["analysed"] = True
             st.rerun()
@@ -87,7 +65,8 @@ else:
     result_df["analysis type"]=result_df.apply(get_mode, axis=1)
     est_df = result_df[result_df["analysis type"].str.startswith("Estimate")]
     avg, best_subject, best_marks, worst_subject, worst_marks = summarise(result_df)
-    st.write(st.session_state["details"])
+    d = st.session_state["details"]
+    st.subheader(f"{d['name']} | {d['reg_no']} | {d['course']}")
     st.dataframe(
         result_df,
         column_config={
@@ -119,6 +98,7 @@ else:
         st.error(f"{level.upper()}: {reason}")
 
     if rows:
+            st.subheader("What you need in the exam")
             st.dataframe(pd.DataFrame(rows))
     
     
