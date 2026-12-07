@@ -24,13 +24,15 @@ if not st.session_state["analysed"]:
     name = st.text_input("Student name")
     reg_no = st.text_input("Registration number")
     course = st.text_input("Course")    
-    
+
+    st.caption("Enter CATs out of 15 each and the exam out of 70. Leave blank anything you don't have yet.")
     edited_df = st.data_editor(
             starter_df,
             num_rows="dynamic",
             column_config={
                 "marks": st.column_config.NumberColumn(
-                    "Mark (0-70)", min_value=0, max_value=70
+                    "Mark (0-70)", min_value=0, max_value=70,
+                    help="Enter your exam mark out of 70 only, not your unit total."
                 ),
                 "cat1": st.column_config.NumberColumn(
                     "cat1(0-15)",min_value=0,max_value=15

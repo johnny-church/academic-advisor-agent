@@ -126,7 +126,7 @@ def final_mark(row):
     if has_exam and n>0:
         return  (cat_sum/(15*n)*30) + row["marks"]
     elif has_exam and n==0:
-        return row["marks"]/70 * 100
+        return row["marks"]
     elif not has_exam and n > 0:
         return cat_sum/(15*n)*100
     else:
