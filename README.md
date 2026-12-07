@@ -39,10 +39,10 @@ streamlit run app.py
 
 ## Screenshots
 
-![input page](screenshots/p8)
-![output  page](screenshots/p1)
-![studytips and performance graph page](screenshots/p2)
-![graphs 1 page](screenshots/p3)
-![graphs 2 page](screenshots/p4)
-![graphs 3 page](screenshots/p5)
-![chat advisor page](screenshots/p6)
+![input page](screenshots/p8.png)
+![output  page](screenshots/p1.png)
+![studytips and performance graph page](screenshots/p2.png)
+![graphs 1 page](screenshots/p3.png)
+![graphs 2 page](screenshots/p4.png)
+![graphs 3 page](screenshots/p5.png)
+![chat advisor page](screenshots/p6.png)
