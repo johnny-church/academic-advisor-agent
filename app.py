@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 from fpdf import FPDF  
-from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level,get_mode,final_mark,needed_to_pass,get_tips,build_report,build_pdf
+from logic import classify, clean_marks,find_duplicates,summarise,find_weak_subjects,mark_risk,rating,risk_score,risk_level,get_mode,final_mark,needed_to_pass,get_tips,build_report,build_pdf,answer_question
 
 
 
@@ -55,7 +55,9 @@ if not st.session_state["analysed"]:
             st.session_state["results"] = result_df
             st.session_state["analysed"] = True
             st.rerun()
-    
+
+    if "messages" not in st.session_state:
+        st.session_state["messages"] = []
 
 
 else:
@@ -114,6 +116,23 @@ else:
                 for tip in get_tips(row):
                     st.write("- " + tip)
     report_text = build_report(d, result_df, avg, level, reason, weak_df, rows)
+    
+            
+    st.subheader("Ask the advisor")
+    st.caption("Try: how am I doing? / what should I improve? / what do I need to pass?")
+    
+    with st.container():
+        for m in st.session_state["messages"]:
+                with st.chat_message(m["role"]):
+                    st.write(m["content"])
+        question = st.chat_input("Ask about your results")
+        if question:
+            answer = answer_question(question, avg, level, reason, weak_df, rows, result_df)
+            st.session_state["messages"].append({"role": "user", "content": question})
+            st.session_state["messages"].append({"role": "assistant", "content": answer})
+            st.rerun()
+
+
     st.download_button(
     "Download report (PDF)",
     data=build_pdf(report_text),
@@ -123,5 +142,6 @@ else:
         
     if st.button("start over"):
         st.session_state["analysed"] = False
+        st.session_state["messages"] = []
         st.rerun()
     

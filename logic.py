@@ -181,3 +181,58 @@ def build_pdf(report_text):
     for line in report_text.split("\n"):
         pdf.multi_cell(0, 6, line if line else " ", new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
+average_words = ["average", "overall", "doing", "result", "gpa", "avg"]
+risk_words = ["risk", "fail", "danger", "safe"]
+weak_words = ["weak", "failing", "struggling", "poor", "below"]
+best_words = ["best", "strongest", "worst", "weakest", "lowest", "highest"]
+exam_words = ["need", "pass", "exam", "target", "required"]
+improve_words = ["improve", "tips", "advice", "study", "revise", "help me"]
+greeting_words = ["hi", "hello", "hey"]
+
+
+def answer_question(question, avg, level, reason, weak_df, rows, result_df):
+    q = question.lower()
+    words = q.split()
+
+    if any(word in q for word in improve_words):
+        if weak_df.empty:
+            return "You have no weak subjects right now. Keep up your study habits and revise a little every week."
+        parts = []
+        for _, row in weak_df.iterrows():
+            parts.append(f"**{row['subject']}**")
+            for tip in get_tips(row):
+                parts.append("- " + tip)
+            parts.append("")
+        return "\n".join(parts)
+
+    if any(word in q for word in exam_words):
+        if not rows:
+            return "All your exam marks are already in, so there is no exam target to work out."
+        parts = []
+        for r in rows:
+            parts.append(f"- {r['subject']}: {r['needed in exam (/70)']} ({r['verdict']})")
+        return "To pass, you need at least:\n" + "\n".join(parts)
+
+    if any(word in q for word in best_words):
+        best = result_df.loc[result_df["total"].idxmax()]
+        worst = result_df.loc[result_df["total"].idxmin()]
+        return (f"Your best subject is {best['subject']} ({best['total']:.1f}) "
+                f"and your weakest is {worst['subject']} ({worst['total']:.1f}).")
+
+
+    if any(word in q for word in weak_words):
+        if weak_df.empty:
+            return "You have no weak subjects."
+        return "Your weak subjects are: " + ", ".join(weak_df["subject"])
+
+    if any(word in q for word in risk_words):
+        return f"Your risk level is {level.upper()}: {reason}."
+
+    if any(word in q for word in average_words):
+        return f"Your average is {avg:.1f} and your risk level is {level.upper()} ({reason})."
+
+    if any(w in words for w in greeting_words) or "what can you do" in q or "help" in words:
+        return ("Hello! I can tell you your average, risk level, weak subjects, best and weakest "
+                "subjects, what you need in the exam, and tips to improve.")
+
+    return "I can only help with your academic results. Try asking about your average, weak subjects, or what you need to pass."
