@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 from fpdf import FPDF  
 PASS_MARK=40
 WARN_MARK=50
@@ -30,6 +31,14 @@ def classify(total):
         return "pass"
     else:
         return "you fail"
+        
+def mark_colour(total):
+    if total >= 60:
+        return "green"
+    elif total >= PASS_MARK:
+        return "orange"
+    else:
+        return "red"
 def clean_marks(df):
     result_df = df.copy().dropna(subset=["subject"])
     result_df = result_df.dropna(subset=["marks", "cat1", "cat2"], how="all")
@@ -236,3 +245,33 @@ def answer_question(question, avg, level, reason, weak_df, rows, result_df):
                 "subjects, what you need in the exam, and tips to improve.")
 
     return "I can only help with your academic results. Try asking about your average, weak subjects, or what you need to pass."
+
+
+def chart_data(row):
+    c1_pct= None if  pd.isna(row["cat1"]) else row["cat1"]/15*100
+    c2_pct=None if pd.isna(row["cat2"]) else row["cat2"]/15*100
+    exam_pct=None if pd.isna(row["marks"]) else row["marks"]/70*100
+    cat_pcts = [p for p in [c1_pct, c2_pct] if p is not None]
+    
+    predicted_pct = None
+
+    if exam_pct is None:                    
+        if len(cat_pcts) == 2:              
+            slope, intercept = np.polyfit([1, 2], cat_pcts, 1)
+            predicted_pct = max(0, min(100, slope * 3 + intercept))
+        elif len(cat_pcts) == 1:            
+            predicted_pct = cat_pcts[0]
+
+    df = pd.DataFrame(
+        {
+            "actual": [c1_pct, c2_pct, exam_pct],
+            "predicted": [None, None, predicted_pct],
+        },
+        index=["cat 1", "cat 2", "exam"],
+    )
+    return df.astype(float)
+def semester_data(result_df):
+    data = {}
+    for _, row in result_df.iterrows():
+        data[row["subject"]] = chart_data(row)["actual"]
+    return result_df.set_index("subject")[["total"]]
